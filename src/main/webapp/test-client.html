@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+<div id="usernamedisplay"></div>
+<div id="passworddisplay"></div>
+
+<input type="text" id="username" name="username" placeholder="username"/>
+<input type="password" id="password" name="password" placeholder="password"/>
+<input type="text" id="message" name="message" placeholder="message"/>
+
+<button onclick="connect()">connect</button>
+<button onclick="sendMsg()">send</button>
+<button onclick="disconnect()">disconnect</button>
+
+<script>
+    const username = document.getElementById("username");
+    const password = document.getElementById("password");
+    const message = document.getElementById("message");
+    let socket;
+
+    function connect() {
+        socket = new WebSocket("ws://localhost:8080/websocket-labb1-1.0-SNAPSHOT/chat");
+        socket.onopen = () => {
+            console.log("ansluten till chat server");
+        };
+
+        socket.onmessage = (event) => {
+            let div = document.getElementById("usernamedisplay");
+            div.innerHTML += "<p>" + event.data + "</p>";
+        };
+
+        socket.onclose = () => {
+            console.log("frånkopplad");
+        };
+    }
+
+    function disconnect() {
+        if (socket) {
+            socket.close();
+        }
+    }
+
+    function sendMsg() {
+        let text = message.value;
+        socket.send(username.value + " " + text);
+    }
+</script>
+
+</body>
+</html>
